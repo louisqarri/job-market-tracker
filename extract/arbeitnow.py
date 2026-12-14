@@ -1,6 +1,5 @@
 import requests
 import time
-from extract.utils import save_to_json
 
 def fetch_arbeitnow_jobs():
     extracted_data = []
@@ -35,7 +34,7 @@ def fetch_arbeitnow_jobs():
                     "tags": tags,
                     "job_types": job_types,
                     "location": location,
-                    "created_at": created_at
+                    "created_at": created_at,
                     }
                 extracted_data.append(job_data)
             time.sleep(2)
