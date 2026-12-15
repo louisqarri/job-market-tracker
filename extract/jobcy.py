@@ -25,7 +25,7 @@ def fetch_jobcy_jobs():
                 job_title = job["jobTitle"]
                 company_slug = job["companySlug"]
                 company_name = job["companyName"]
-                company_logo = job.get["companyLogo"]
+                company_logo = job.get("companyLogo")
                 job_industry = job["jobIndustry"]
                 job_type = job["jobType"]
                 job_type_slugs = job["jobTypeSlugs"]
