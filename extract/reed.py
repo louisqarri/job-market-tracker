@@ -21,7 +21,7 @@ def fetch_reed_jobs(roles):
                     "resultsToTake": 100,
                     "resultsToSkip": skip,
                     }
-                response = requests.get(base_url, auth=(api_key, ""), params=params)
+                response = requests.get(base_url, auth=(api_key, ""), params=params, timeout=30)
                 response.raise_for_status()
                 data = response.json()
                 total_results = data["totalResults"]

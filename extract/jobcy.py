@@ -1,7 +1,7 @@
 import requests
 import time
 
-def fetch_jobcy_jobs():
+def fetch_jobicy_jobs():
     extracted_data = []
     base_url = "https://jobicy.com/api/jobs?count=100&geo=europe&order=newest"
     next_cursor = None
@@ -14,7 +14,7 @@ def fetch_jobcy_jobs():
             if has_more == True:
                 url = base_url + "&cursor=" + next_cursor
 
-            response = requests.get(url)
+            response = requests.get(url, timeout=30)
             response.raise_for_status()
             data = response.json()
 
