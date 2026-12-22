@@ -5,6 +5,7 @@ from extract.utils import save_to_json
 from load.arbeitnow import load_raw_arbeitnow
 from load.jobicy import load_raw_jobicy
 from load.reed import load_raw_reed
+from transform.run import run_sql_file
 import logging
 
 def run_extraction():
@@ -42,6 +43,23 @@ def run_raw_load():
     except Exception as e:
         logging.error(f"Reed raw load failed: {e}")
 
+def run_transform():
+    try:
+        run_sql_file("arbeitnow.sql")
+    except Exception as e:
+        logging.error(f"Arbeitnow transform failed: {e}")
+
+    try:
+        run_sql_file("jobicy.sql")
+    except Exception as e:
+        logging.error(f"Jobicy transform failed: {e}")
+
+    try:
+        run_sql_file("reed.sql")
+    except Exception as e:
+        logging.error(f"Reed transform failed: {e}")
+
 if __name__ == "__main__":
     run_extraction()
     run_raw_load()
+    run_transform()
