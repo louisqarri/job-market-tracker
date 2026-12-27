@@ -25,8 +25,8 @@ jobs:
       PGPASSWORD: postgres
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
       - run: pip install -r requirements.txt  
@@ -34,4 +34,3 @@ jobs:
           psql -h localhost -U postgres -d job_market_tracker_test -f sql/001_create_raw.sql
           psql -h localhost -U postgres -d job_market_tracker_test -f sql/002_create_core.sql
       - run: pytest
-      
