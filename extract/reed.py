@@ -7,7 +7,7 @@ load_dotenv()
 api_key = os.getenv("REED_API_KEY")
 REED_API_VERSION = "1.0"
 
-def fetch_reed_jobs(roles):
+def fetch_reed_jobs(roles):    
     extracted_data = []
     base_url = f"https://www.reed.co.uk/api/{REED_API_VERSION}/search"
 

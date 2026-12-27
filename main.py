@@ -7,6 +7,10 @@ from load.jobicy import load_raw_jobicy
 from load.reed import load_raw_reed
 from transform.run import run_sql_file
 import logging
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 def run_extraction():
     try:
@@ -22,7 +26,8 @@ def run_extraction():
         logging.error(f"Jobicy failed: {e}")
 
     try:
-        reed_extracted_data = fetch_reed_jobs(["data engineer", "software engineer"])
+        roles = os.getenv("REED_ROLES").split(",")
+        reed_extracted_data = fetch_reed_jobs(roles)
         save_to_json(reed_extracted_data, "reed")
     except Exception as e:
         logging.error(f"Reed failed: {e}")
