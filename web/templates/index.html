@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Market Tracker</title>
+    <meta name="description" content="Jobs collected every morning from three job APIs by an automated data pipeline.">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="wrap header-inner">
+            <a class="brand" href="/">Job Market Tracker</a>
+            <a class="header-link" href="https://github.com/louisqarri/job-market-tracker" target="_blank"
+                rel="noopener">View the code →</a>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <!-- Intro -->
+        <section class="intro">
+            <h1>Fresh jobs, collected every morning.</h1>
+            <p class="lead">
+                An automated data pipeline pulls job postings from three job APIs,
+                cleans them with SQL and stores them in PostgreSQL. This page searches the result.
+            </p>
+        </section>
+
+        <!-- Pipeline numbers -->
+        <section class="stats">
+            <div class="stat">
+                <p class="stat-value">{{ "{:,}".format(total_jobs) }}</p>
+                <p class="stat-label">jobs in the database</p>
+            </div>
+            <div class="stat">
+                <p class="stat-value">3</p>
+                <p class="stat-label">job APIs</p>
+            </div>
+            <div class="stat">
+                <p class="stat-value">{{ last_updated.strftime("%d %b, %H:%M") }} UTC</p>
+                <p class="stat-label">last updated</p>
+            </div>
+        </section>
+
+        <!-- Search: a plain GET form-->
+        <form class="search" action="/" method="get">
+            <input class="search-input" type="text" name="q" placeholder="Search job titles, e.g. data engineer"
+                value="{{ q }}">
+
+            <select class="search-select" name="source">
+                <option value="">All sources</option>
+                <option value="arbeitnow" {% if source=="arbeitnow" %}selected{% endif %}>Arbeitnow</option>
+                <option value="jobicy" {% if source=="jobicy" %}selected{% endif %}>Jobicy</option>
+                <option value="reed" {% if source=="reed" %}selected{% endif %}>Reed</option>
+            </select>
+
+            <label class="search-check">
+                <input type="checkbox" name="remote" value="1" {% if remote %}checked{% endif %}>Remote only
+            </label>
+
+            <button class="search-btn" type="submit">Search</button>
+        </form>
+
+        <!-- Results -->
+        <section class="results">
+            {% if matching_count >= 50 %}
+            <p class="results-count">Showing the 50 newest of <strong>{{ "{:,}".format(matching_count) }}</strong>
+                matching jobs</p>
+            {% elif 0 < matching_count < 50 %} <p class="results-count">Showing the <strong>{{
+                    "{:,}".format(matching_count) }}</strong> newest matching jobs</p>
+                {% endif %}
+
+                {% if matching_count >= 1 %}
+                <div class="table-wrap">
+                    <table class="jobs">
+                        <thead>
+
+                            <tr>
+                                <th>Job</th>
+                                <th>Location</th>
+                                <th>Salary</th>
+                                <th>Posted</th>
+                                <th>Source</th>
+                            </tr>
+
+                        </thead>
+                        <tbody>
+
+                            {% for job in jobs %}
+                            <tr>
+                                <td>
+                                    <a class="job-title" href="{{ job.job_url }}" target="_blank" rel="noopener">{{
+                                        job.job_title }}</a>
+                                    <span class="job-company">{{ job.company_name }}</span>
+                                </td>
+                                <td>{{ job.location }} <span
+                                        class="pill pill-remote remote-{{ job.remote }}">Remote</span></td>
+
+                                {% if not job.salary_min or not job.salary_max %}
+                                <td class="muted">–</td>
+                                {% elif job.salary_min == job.salary_max %}
+                                <td>{{ currency_symbols.get(job.currency, job.currency) }}{{
+                                    "{:,}".format(job.salary_min) }} </td>
+                                {% else %}
+                                <td>{{ currency_symbols.get(job.currency, job.currency) }}{{
+                                    "{:,}".format(job.salary_min) }} – {{ currency_symbols.get(job.currency,
+                                    job.currency) }}{{ "{:,}".format(job.salary_max) }}</td>
+                                {% endif %}
+
+                                {% if job.posted_date %}
+                                <td class="muted">{{ job.posted_date.strftime("%d %b %Y") }}</td>
+                                {% else %}
+                                <td class="muted">–</td>
+                                {% endif %}
+                                <td><span class="pill">{{ job.source }}</span></td>
+                            </tr>
+
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                {% if matching_count == 0 %}
+                <div class="empty">
+                    <p class="empty-title">No jobs found.</p>
+                    <p class="muted">Try a shorter search or another source.</p>
+                </div>
+                {% endif %}
+        </section>
+
+        <!-- How it works -->
+        <section class="how">
+            <h2>How it works</h2>
+            <ol class="steps">
+                <li>
+                    <span class="step-name">Extract</span>
+                    <span class="step-desc">Python pulls every page from each API</span>
+                </li>
+                <li>
+                    <span class="step-name">Load</span>
+                    <span class="step-desc">Raw data lands in PostgreSQL as it came</span>
+                </li>
+                <li>
+                    <span class="step-name">Transform</span>
+                    <span class="step-desc">SQL cleans and merges it into one table</span>
+                </li>
+                <li>
+                    <span class="step-name">Serve</span>
+                    <span class="step-desc">This Flask page searches that table</span>
+                </li>
+            </ol>
+            <p class="how-note">Runs every morning on a small Linux server.</p>
+        </section>
+
+    </main>
+
+    <!-- Footer: data sources -->
+    <footer class="footer">
+        <div class="wrap footer-inner">
+            <p>
+                Job data from the
+                <a href="https://www.arbeitnow.com/blog/job-board-api" target="_blank" rel="noopener">Arbeitnow API</a>,
+                <a href="https://jobicy.com/jobs-rss-feed" target="_blank" rel="noopener">Jobicy API</a> and
+                <a href="https://www.reed.co.uk/developers/jobseeker" target="_blank" rel="noopener">Reed API</a>.
+                Each job links to its original posting.
+            </p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
