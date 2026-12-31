@@ -1,7 +1,7 @@
 from extract.arbeitnow import fetch_arbeitnow_jobs
 from extract.jobicy import fetch_jobicy_jobs
 from extract.reed import fetch_reed_jobs
-from extract.utils import save_to_json
+from extract.utils import save_to_json, delete_old_json
 from load.arbeitnow import load_raw_arbeitnow
 from load.jobicy import load_raw_jobicy
 from load.reed import load_raw_reed
@@ -64,7 +64,24 @@ def run_transform():
     except Exception as e:
         logging.error(f"Reed transform failed: {e}")
 
+def clean_data_folder():
+    try:
+        delete_old_json("arbeitnow")
+    except Exception as e:
+        logging.error(f"Arbeitnow json data clean failed: {e}")
+
+    try:
+        delete_old_json("jobicy")
+    except Exception as e:
+        logging.error(f"Jobicy json data clean failed: {e}")
+
+    try:
+        delete_old_json("reed")
+    except Exception as e:
+        logging.error(f"Reed json data clean failed: {e}")
+
 if __name__ == "__main__":
     run_extraction()
     run_raw_load()
     run_transform()
+    clean_data_folder()
